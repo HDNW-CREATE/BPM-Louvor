@@ -11,7 +11,8 @@ Para trocar uma imagem, substitua o arquivo mantendo exatamente o mesmo nome:
 - `peixe-orando.png`
 - `peixe-massinha-cena.png` (cena com fundo, aparece com cantos arredondados)
 - `icone-1024.png`, `icone-512.png`, `icone-192.png`
-- `icone-maskable-512.png`
+- `icone-maskable-512.png`, `apple-touch-icon.png` (180 px)
+- `../favicon-32.png`, `../favicon-48.png` (ícone da aba do navegador)
 - `peixe-referencia-angulos.png` (só referência, não aparece no app)
 
 As poses têm fundo transparente. Os ícones são quadrados, no tamanho do nome e sem transparência.

@@ -23,7 +23,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['mascote/icone-192.png', 'mascote/icone-512.png', 'mascote/peixe-principal.png'],
+      includeAssets: ['favicon-32.png', 'favicon-48.png', 'mascote/apple-touch-icon.png', 'mascote/icone-192.png', 'mascote/icone-512.png', 'mascote/peixe-principal.png'],
       manifest: {
         name: 'BPM Louvor',
         short_name: 'BPM Louvor',
