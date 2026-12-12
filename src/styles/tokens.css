@@ -1,0 +1,44 @@
+/*
+ * BPM Louvor — tokens de cor (tema café: marrom + bege + caramelo).
+ * Cada cor tem a versão hexadecimal e a versão em canais RGB (para o Tailwind
+ * conseguir aplicar transparência, ex.: bg-accent/20).
+ */
+:root {
+  --bg: #1a120d;
+  --bg-elevated: #221812;
+  --surface: #2c1f17;
+  --surface-2: #3a2a1f;
+  --border: #4d3829;
+  --accent: #c8894d;
+  --accent-bright: #e3ae72;
+  --accent-deep: #8b5a2b;
+  --text: #f3e7d3;
+  --text-muted: #bfae96;
+  --text-subtle: #8c7b66;
+  --sand: #e8d9c0;
+  --success: #9db57a;
+  --danger: #d9694a;
+
+  --bg-rgb: 26 18 13;
+  --bg-elevated-rgb: 34 24 18;
+  --surface-rgb: 44 31 23;
+  --surface-2-rgb: 58 42 31;
+  --border-rgb: 77 56 41;
+  --accent-rgb: 200 137 77;
+  --accent-bright-rgb: 227 174 114;
+  --accent-deep-rgb: 139 90 43;
+  --text-rgb: 243 231 211;
+  --text-muted-rgb: 191 174 150;
+  --text-subtle-rgb: 140 123 102;
+  --sand-rgb: 232 217 192;
+  --success-rgb: 157 181 122;
+  --danger-rgb: 217 105 74;
+
+  --glow: 0 0 40px rgba(200, 137, 77, 0.35);
+  --gradient-feature: linear-gradient(135deg, #3a2a1f 0%, #1a120d 100%);
+  --radius-card: 22px;
+
+  /* Alturas usadas para posicionar mini-player e toasts acima da navegação */
+  --nav-height: 72px;
+  --mini-player-height: 68px;
+}

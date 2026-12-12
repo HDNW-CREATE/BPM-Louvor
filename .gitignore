@@ -1,0 +1,14 @@
+node_modules
+dist
+dev-dist
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+coverage
+.vite
+supabase/.branches
+supabase/.temp
+.claude
