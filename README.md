@@ -128,7 +128,7 @@ Os PNGs do peixinho já estão em [`public/mascote/`](public/mascote/). Para tro
 | Arquivo | Onde aparece |
 | --- | --- |
 | `peixe-principal.png` | Splash, telas de login, card de destaque da Home, avisos neutros |
-| `icone-512.png`, `icone-192.png`, `apple-touch-icon.png` | Ícone do app instalado (PWA, Android e iPhone). Hoje é o peixe lendo a Bíblia em fundo escuro |
+| `icone-512.png`, `icone-192.png`, `apple-touch-icon.png` | Ícone do app instalado (PWA, Android e iPhone). Hoje é o peixe sorrindo, de corpo inteiro, em fundo escuro |
 | `../favicon-32.png`, `../favicon-48.png` | Ícone da aba do navegador |
 | `icone-1024.png` | Ícone em alta, para divulgação ou lojas de apps. O app em si não carrega este arquivo |
 | `icone-maskable-512.png` | Ícone no Android, com mais fundo em volta porque o sistema recorta as bordas |
