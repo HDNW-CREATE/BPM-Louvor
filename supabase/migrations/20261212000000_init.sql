@@ -82,6 +82,11 @@ create trigger on_auth_user_created after insert on auth.users
 alter table public.profiles enable row level security;
 alter table public.songs enable row level security;
 
+-- Acesso pela API de Dados (necessário quando o projeto não expõe tabelas novas automaticamente).
+-- O RLS acima continua decidindo quais linhas cada usuário enxerga.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.songs to authenticated;
+
 create policy "profiles: ler o próprio" on public.profiles
   for select to authenticated using ((select auth.uid()) = id);
 create policy "profiles: criar o próprio" on public.profiles
