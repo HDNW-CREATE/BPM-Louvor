@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Divide, Headphones, Loader2, Pause, Pencil, RotateCcw, Save, X as XIcon } from 'lucide-react';
 import { Mascot } from '@/components/mascot/Mascot';
+import { VolumeControls } from '@/components/player/VolumeControls';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TapTempoPanel } from '@/components/common/TapTempoPanel';
@@ -262,6 +263,7 @@ export function ResultView({ file, analysis, onAnalyzeAnother }: ResultViewProps
             Clique {player.clickEnabled ? 'ligado' : 'desligado'}
           </Button>
         </div>
+        <VolumeControls className="mt-4" />
 
         <div className="mt-6 border-t border-line pt-5">
           <button

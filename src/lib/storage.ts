@@ -27,4 +27,5 @@ export const STORAGE_KEYS = {
   onboardingSeen: 'bpm-louvor:onboarding-visto',
   libraryView: 'bpm-louvor:biblioteca-visualizacao',
   metronome: 'bpm-louvor:metronomo',
+  volumes: 'bpm-louvor:volumes',
 } as const;

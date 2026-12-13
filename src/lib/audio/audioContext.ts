@@ -2,6 +2,7 @@ type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
 let sharedContext: AudioContext | null = null;
 let clickBus: GainNode | null = null;
+let clickBusGain = 0.8;
 
 /** Um único AudioContext para o app inteiro (metrônomo e clique sincronizado). */
 export function getAudioContext(): AudioContext {
@@ -17,17 +18,24 @@ export function getAudioContext(): AudioContext {
 /** Precisa ser chamado a partir de um toque/clique do usuário (política de autoplay). */
 export async function resumeAudioContext(): Promise<AudioContext> {
   const ctx = getAudioContext();
-  if (ctx.state === 'suspended') await ctx.resume();
+  // No iPhone, uma ligação deixa o estado em "interrupted", não em "suspended".
+  if (ctx.state !== 'running') await ctx.resume();
   return ctx;
 }
 
 function getClickBus(ctx: AudioContext): GainNode {
   if (!clickBus || clickBus.context !== ctx) {
     clickBus = ctx.createGain();
-    clickBus.gain.value = 0.8;
+    clickBus.gain.value = clickBusGain;
     clickBus.connect(ctx.destination);
   }
   return clickBus;
+}
+
+/** Volume do clique no app inteiro. Vale na hora, mesmo com o clique tocando. */
+export function setClickGain(gain: number): void {
+  clickBusGain = gain;
+  if (clickBus) clickBus.gain.value = gain;
 }
 
 export type ClickLevel = 'strong' | 'medium' | 'weak';

@@ -12,6 +12,7 @@ import { TapTempoPanel } from '@/components/common/TapTempoPanel';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { VolumeControls } from '@/components/player/VolumeControls';
 import { usePlayer, usePlayerTime } from '@/features/player/PlayerProvider';
 import { findSongInCache, useToggleFavorite, useUpdateSong } from '@/features/library/useSongMutations';
 import { createSignedSongUrl, fetchAdjacentSongs, fetchSong, songKeys } from '@/lib/songs';
@@ -278,6 +279,8 @@ export function SongDetailPage() {
             <ActionButton icon={Pencil} label="Editar" onClick={() => setEditOpen(true)} />
             <ActionButton icon={Share2} label="Compartilhar" onClick={() => void share()} />
           </div>
+
+          <VolumeControls className="mt-4 rounded-3xl border border-line bg-surface/60 px-5 py-3" />
 
           {song.notes && (
             <section className="mt-6 rounded-3xl border border-line bg-surface/60 p-5">

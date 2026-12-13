@@ -12,6 +12,7 @@ import { beatsPerBar, TIME_SIGNATURES, type TimeSignature } from '@/lib/constant
 import { safeStorage, STORAGE_KEYS } from '@/lib/storage';
 import { notify } from '@/lib/notify';
 import { clamp, cn } from '@/lib/utils';
+import { VolumeControls } from '@/components/player/VolumeControls';
 import { usePlayer } from '@/features/player/PlayerProvider';
 import { SongPickerDialog } from './SongPickerDialog';
 
@@ -167,6 +168,7 @@ export function MetronomePage() {
             {running ? <Pause className="h-10 w-10" fill="currentColor" /> : <Play className="ml-1 h-10 w-10" fill="currentColor" />}
           </button>
         </div>
+        <VolumeControls clickOnly className="mt-8" />
       </section>
 
       <section className="mt-6" aria-labelledby="compasso-titulo">

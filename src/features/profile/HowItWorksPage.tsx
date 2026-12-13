@@ -31,6 +31,7 @@ const TIPS = [
   'Se o BPM vier pela metade, toque em ×2. Se vier dobrado, toque em ÷2.',
   'Na dúvida, use o "Toque no ritmo": bata junto com a música por uns 4 a 8 toques.',
   'Ligue o "Ouvir com clique" pra conferir de ouvido se o metrônomo está junto da música.',
+  'Se um som atrapalhar o outro, use os controles de volume: um é da música, o outro é do clique.',
   'Músicas com introdução longa ou muito livres (sem bateria) podem confundir a conta.',
 ];
 

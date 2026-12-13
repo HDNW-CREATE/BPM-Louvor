@@ -12,7 +12,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SyncedClick } from '@/lib/audio/metronome';
 import { effectiveTempo } from '@/lib/audio/beatMarkers';
+import { parseVolumes, VolumeMixer, type VolumeLevels } from '@/lib/audio/volume';
 import { beatsPerBar } from '@/lib/constants';
+import { safeStorage, STORAGE_KEYS } from '@/lib/storage';
 import { createSignedSongUrl, songKeys } from '@/lib/songs';
 import { notify } from '@/lib/notify';
 import { friendlyError } from '@/lib/errors';
@@ -40,6 +42,7 @@ interface PlayerContextValue {
   isPlaying: boolean;
   isLoading: boolean;
   clickEnabled: boolean;
+  volumes: VolumeLevels;
   playSong: (song: Song, options?: { startAt?: number; autoplay?: boolean }) => Promise<void>;
   loadTrack: (track: PlayerTrack, options?: { autoplay?: boolean; startAt?: number }) => Promise<void>;
   play: () => Promise<void>;
@@ -48,6 +51,7 @@ interface PlayerContextValue {
   seek: (time: number) => void;
   stop: () => void;
   setClickEnabled: (enabled: boolean) => void;
+  setVolume: (which: keyof VolumeLevels, level: number) => void;
   updateTrack: (patch: Partial<Omit<PlayerTrack, 'key' | 'src'>>) => void;
 }
 
@@ -85,6 +89,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return el;
   });
   const [click] = useState(() => new SyncedClick(audio));
+  const [mixer] = useState(() => new VolumeMixer(audio));
+  const [volumes, setVolumes] = useState(() => parseVolumes(safeStorage.get(STORAGE_KEYS.volumes)));
   const [track, setTrack] = useState<PlayerTrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -162,8 +168,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => click.dispose(), [click]);
 
+  // Volumes da música e do clique (ficam salvos no aparelho)
+  useEffect(() => {
+    mixer.setMusic(volumes.music);
+    mixer.setClick(volumes.click);
+    safeStorage.set(STORAGE_KEYS.volumes, JSON.stringify(volumes));
+  }, [mixer, volumes]);
+
+  const setVolume = useCallback<PlayerContextValue['setVolume']>((which, level) => {
+    setVolumes((v) => ({ ...v, [which]: level }));
+  }, []);
+
   const play = useCallback(async () => {
     try {
+      mixer.prepareToPlay();
       await audio.play();
     } catch (error) {
       if ((error as DOMException)?.name === 'NotAllowedError') {
@@ -172,7 +190,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         notify.error(friendlyError(error, 'Não consegui tocar esse áudio.'));
       }
     }
-  }, [audio]);
+  }, [audio, mixer]);
 
   const pause = useCallback(() => audio.pause(), [audio]);
 
@@ -282,6 +300,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       isPlaying,
       isLoading,
       clickEnabled,
+      volumes,
       playSong,
       loadTrack,
       play,
@@ -290,9 +309,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       seek,
       stop,
       setClickEnabled: setClickEnabledState,
+      setVolume,
       updateTrack,
     }),
-    [audio, track, isPlaying, isLoading, clickEnabled, playSong, loadTrack, play, pause, toggle, seek, stop, updateTrack],
+    [audio, track, isPlaying, isLoading, clickEnabled, volumes, playSong, loadTrack, play, pause, toggle, seek, stop, setVolume, updateTrack],
   );
 
   return (

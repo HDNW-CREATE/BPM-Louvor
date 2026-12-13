@@ -196,6 +196,9 @@ O app só fica instalável (PWA) quando servido por **HTTPS** (ou em `localhost`
 5. O metrônomo usa só a Web Audio API, com agendamento antecipado (*lookahead*) a partir de um
    timer em Worker. Nenhum som é gerado por `setInterval`, por isso o clique fica estável mesmo
    com a tela ocupada.
+6. A música e o clique têm **volumes separados** (`src/lib/audio/volume.ts`), salvos no aparelho.
+   O iPhone ignora `audio.volume`; lá, quando a pessoa baixa a música, ela passa a tocar pela Web
+   Audio API, e o iOS pode parar o som com a tela bloqueada.
 
 ## 11. Estrutura do projeto
 
