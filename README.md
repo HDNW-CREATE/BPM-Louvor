@@ -181,6 +181,11 @@ O app só fica instalável (PWA) quando servido por **HTTPS** (ou em `localhost`
 
 ## 10. Como funciona a detecção
 
+0. **Vídeos** (MP4, MOV, M4V, 3GP) também servem: o app tira só o som antes de analisar
+   (`src/lib/audio/videoAudio.ts`). Em MP4/MOV, que é o que o celular grava, ele lê só o índice e a
+   trilha de áudio do arquivo, sem carregar o vídeo inteiro (`src/lib/audio/mp4Audio.ts`), então
+   aceita vídeos de até 4 GB. O som vira um `.aac` (ou `.mp3`), e é esse arquivo pequeno que vai para a
+   biblioteca, não o vídeo. Outros formatos são abertos inteiros pelo navegador (até 300 MB) e viram WAV.
 1. O arquivo é decodificado e convertido para mono a 24 000 Hz (`src/lib/audio/decode.ts`).
 2. `detectTempo()` (`src/lib/audio/tempoDetector.ts`) roda num *Web Worker*, então a tela não trava:
    - mede, 100 vezes por segundo, quanto som **novo** aparece em graves, médios e agudos. Assim

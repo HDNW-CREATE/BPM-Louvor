@@ -19,7 +19,7 @@ export function AnalyzePage() {
         <p className="mt-2 text-[15px] text-ink-muted">
           {state.phase === 'result'
             ? 'Confira o andamento, ajuste se precisar e salve na sua biblioteca.'
-            : 'Envie a música e eu calculo o andamento aqui mesmo, no seu aparelho.'}
+            : 'Envie a música ou um vídeo e eu calculo o andamento aqui mesmo, no seu aparelho.'}
         </p>
       </header>
 
@@ -43,6 +43,7 @@ export function AnalyzePage() {
           fileName={state.file.name}
           fileSize={state.file.size}
           progress={state.progress}
+          extractingVideo={state.extractingVideo}
           onCancel={reset}
         />
       )}

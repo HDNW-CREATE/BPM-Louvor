@@ -8,7 +8,7 @@ interface FileDropzoneProps {
   onFile: (file: File) => void;
 }
 
-/** Área grande de arrastar e soltar + botão "Escolher música". */
+/** Área grande de arrastar e soltar + botão "Escolher música ou vídeo". */
 export function FileDropzone({ onFile }: FileDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -39,21 +39,25 @@ export function FileDropzone({ onFile }: FileDropzoneProps) {
         {dragging ? <FileAudio className="h-9 w-9" /> : <Upload className="h-9 w-9" />}
       </div>
       <h2 className="mt-5 font-serif text-2xl font-semibold text-ink">
-        {dragging ? 'Pode soltar!' : 'Arraste a música para cá'}
+        {dragging ? 'Pode soltar!' : 'Arraste a música ou o vídeo para cá'}
       </h2>
       <p className="mt-2 text-[15px] text-ink-muted">ou escolha um arquivo do seu aparelho</p>
       <Button size="lg" className="mt-6" onClick={() => inputRef.current?.click()}>
         <FileAudio className="h-5 w-5" />
-        Escolher música
+        Escolher música ou vídeo
       </Button>
-      <p className="mt-5 text-xs text-ink-muted">MP3, WAV, M4A, AAC, OGG, FLAC ou WEBM · até 50 MB</p>
+      <p className="mt-5 text-xs text-ink-muted">
+        Música: MP3, WAV, M4A, AAC, OGG, FLAC ou WEBM (até 50 MB)
+        <br />
+        Vídeo: MP4, MOV, M4V ou 3GP. Eu uso só o som.
+      </p>
       <input
         ref={inputRef}
         type="file"
         accept={ACCEPT_ATTRIBUTE}
         className="sr-only"
         tabIndex={-1}
-        aria-label="Escolher arquivo de música"
+        aria-label="Escolher arquivo de música ou vídeo"
         data-testid="file-input"
         onChange={(e) => {
           pick(e.target.files);

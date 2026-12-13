@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioDecodeError, decodeToMono } from '@/lib/audio/decode';
 import { analyzeBpm, NoBeatsError, type BpmAnalysis } from '@/lib/audio/bpm';
 import { validateAudioFile, type FileProblem } from '@/lib/audio/validateFile';
+import { extractAudioFromVideo, isVideoFile, VideoAudioError } from '@/lib/audio/videoAudio';
 
 export type AnalysisState =
   | { phase: 'select' }
-  | { phase: 'analyzing'; file: File; progress: number }
+  | { phase: 'analyzing'; file: File; progress: number; extractingVideo: boolean }
   | { phase: 'error'; file: File | null; problem: FileProblem }
   | { phase: 'result'; file: File; analysis: BpmAnalysis };
 
@@ -34,7 +35,8 @@ export function useBpmAnalysis() {
       return;
     }
     const id = ++runId.current;
-    setState({ phase: 'analyzing', file, progress: 0.03 });
+    const video = isVideoFile(file);
+    setState({ phase: 'analyzing', file, progress: 0.03, extractingVideo: video });
 
     // A decodificação não informa progresso: avançamos devagar até 38%.
     stopFake();
@@ -47,7 +49,14 @@ export function useBpmAnalysis() {
     }, 180);
 
     try {
-      const buffer = await decodeToMono(file);
+      // Do vídeo só interessa o som: daqui em diante o app trabalha com um arquivo de áudio.
+      let audioFile = file;
+      if (video) {
+        audioFile = await extractAudioFromVideo(file);
+        if (runId.current !== id) return;
+        setState((s) => (s.phase === 'analyzing' ? { ...s, extractingVideo: false } : s));
+      }
+      const buffer = await decodeToMono(audioFile);
       stopFake();
       if (runId.current !== id) return;
       setProgress(id, 0.4);
@@ -67,11 +76,13 @@ export function useBpmAnalysis() {
       });
       stopFake();
       if (runId.current !== id) return;
-      setState({ phase: 'result', file, analysis });
+      setState({ phase: 'result', file: audioFile, analysis });
     } catch (error) {
       stopFake();
       if (runId.current !== id) return;
-      if (error instanceof NoBeatsError) {
+      if (error instanceof VideoAudioError) {
+        setState({ phase: 'error', file, problem: { title: error.title, message: error.message } });
+      } else if (error instanceof NoBeatsError) {
         setState({
           phase: 'error',
           file,

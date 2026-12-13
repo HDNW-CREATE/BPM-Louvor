@@ -7,18 +7,21 @@ interface AnalyzingViewProps {
   fileName: string;
   fileSize: number;
   progress: number;
+  /** Ainda tirando o som de um vídeo */
+  extractingVideo?: boolean;
   onCancel: () => void;
 }
 
-function phraseFor(progress: number): string {
+function phraseFor(progress: number, extractingVideo: boolean): string {
+  if (extractingVideo) return 'Tirando o som do vídeo…';
   if (progress < 0.4) return 'Escutando as batidas…';
   if (progress < 0.75) return 'Contando o andamento…';
   return 'Quase lá…';
 }
 
-export function AnalyzingView({ fileName, fileSize, progress, onCancel }: AnalyzingViewProps) {
+export function AnalyzingView({ fileName, fileSize, progress, extractingVideo = false, onCancel }: AnalyzingViewProps) {
   const pct = Math.round(Math.min(1, Math.max(0, progress)) * 100);
-  const phrase = phraseFor(progress);
+  const phrase = phraseFor(progress, extractingVideo);
   return (
     <div className="flex flex-col items-center py-6 text-center" aria-live="polite">
       <div className="relative">

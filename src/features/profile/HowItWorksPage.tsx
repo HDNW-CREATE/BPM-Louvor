@@ -9,7 +9,7 @@ const STEPS = [
   {
     icon: Ear,
     title: 'Eu escuto a música',
-    text: 'O arquivo é aberto aqui no seu aparelho e transformado em um sinal mais leve (mono, 24 kHz). Nada é enviado enquanto eu analiso.',
+    text: 'O arquivo é aberto aqui no seu aparelho e transformado em um sinal mais leve (mono, 24 kHz). Se for um vídeo, eu tiro só o som dele primeiro. Nada é enviado enquanto eu analiso.',
   },
   {
     icon: AudioWaveform,

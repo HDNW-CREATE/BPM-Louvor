@@ -14,9 +14,25 @@ export const AUDIO_EXTENSIONS: Record<string, string> = {
   webm: 'audio/webm',
 };
 
+/** Vídeos aceitos: o app tira o som deles no próprio aparelho e analisa só o áudio. */
+export const VIDEO_EXTENSIONS: Record<string, string> = {
+  mp4: 'video/mp4',
+  mov: 'video/quicktime',
+  m4v: 'video/x-m4v',
+  '3gp': 'video/3gpp',
+};
+
+/** MP4/MOV são lidos aos pedaços (só a trilha de som), então podem ser bem grandes. */
+export const MAX_VIDEO_FILE_SIZE_BYTES = 4 * 1024 * 1024 * 1024;
+
+/** Outros formatos de vídeo precisam ser abertos inteiros pelo navegador: aí o limite é menor. */
+export const MAX_VIDEO_DECODE_BYTES = 300 * 1024 * 1024;
+
 export const ACCEPT_ATTRIBUTE = [
   ...Object.keys(AUDIO_EXTENSIONS).map((ext) => `.${ext}`),
+  ...Object.keys(VIDEO_EXTENSIONS).map((ext) => `.${ext}`),
   'audio/*',
+  'video/*',
 ].join(',');
 
 export type BpmRangeId = 'todas' | 'lento' | 'moderado' | 'animado' | 'rapido';
