@@ -8,7 +8,7 @@ import { Slider } from '@/components/ui/slider';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useHoldRepeat } from '@/hooks/useHoldRepeat';
 import { Metronome, METRONOME_MAX_BPM, METRONOME_MIN_BPM } from '@/lib/audio/metronome';
-import { beatsPerBar, TIME_SIGNATURES, type TimeSignature } from '@/lib/constants';
+import { beatsPerBar, isCompound, TIME_SIGNATURES, type TimeSignature } from '@/lib/constants';
 import { safeStorage, STORAGE_KEYS } from '@/lib/storage';
 import { notify } from '@/lib/notify';
 import { clamp, cn } from '@/lib/utils';
@@ -137,13 +137,13 @@ export function MetronomePage() {
           <span>{METRONOME_MAX_BPM}</span>
         </div>
 
-        <div className="mt-8 flex justify-center gap-3" aria-label={`Tempo ${beat + 1} de ${bars}`} role="img">
+        <div className={cn('mt-8 flex justify-center', bars > 7 ? 'gap-2' : 'gap-3')} aria-label={`Tempo ${beat + 1} de ${bars}`} role="img">
           {Array.from({ length: bars }, (_, i) => (
             <span
               key={i}
               className={cn(
                 'rounded-full transition-all duration-75',
-                i === 0 ? 'h-5 w-5' : 'h-4 w-4 self-center',
+                i === 0 ? 'h-5 w-5' : bars > 7 ? 'h-3 w-3 self-center' : 'h-4 w-4 self-center',
                 running && beat === i
                   ? 'bg-accent-bright shadow-[0_0_18px_rgba(227,174,114,0.9)]'
                   : i === 0
@@ -176,13 +176,18 @@ export function MetronomePage() {
           Compasso
         </h2>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Compasso">
-          {(['2/4', '3/4', '4/4', '6/8'] as const).map((ts) => (
+          {TIME_SIGNATURES.map((ts) => (
             <Chip key={ts} active={timeSignature === ts} onClick={() => setTimeSignature(ts)}>
               {ts}
             </Chip>
           ))}
         </div>
         <p className="mt-2 text-xs text-ink-muted">O primeiro tempo de cada compasso soa mais agudo.</p>
+        {isCompound(timeSignature) && (
+          <p className="mt-1 text-xs text-ink-muted">
+            Em {timeSignature}, o BPM conta cada uma das {bars} batidas. Se o seu BPM é o da batida forte, use o triplo.
+          </p>
+        )}
       </section>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">

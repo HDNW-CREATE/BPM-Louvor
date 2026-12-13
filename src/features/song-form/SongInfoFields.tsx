@@ -1,7 +1,7 @@
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 import { Field } from '@/components/ui/label';
 import { Input, NativeSelect, Textarea } from '@/components/ui/input';
-import { MAJOR_KEYS, MINOR_KEYS, TIME_SIGNATURES } from '@/lib/constants';
+import { MAJOR_KEYS, MINOR_KEYS, SONG_TIME_SIGNATURES } from '@/lib/constants';
 import { TagInput } from './TagInput';
 import type { SongInfoValues } from './schema';
 
@@ -51,7 +51,7 @@ export function SongInfoFields({ idPrefix, register, control, errors }: SongInfo
         </Field>
         <Field id={id('compasso')} label="Compasso">
           <NativeSelect id={id('compasso')} {...register('timeSignature')}>
-            {TIME_SIGNATURES.map((ts) => (
+            {SONG_TIME_SIGNATURES.map((ts) => (
               <option key={ts} value={ts}>
                 {ts}
               </option>

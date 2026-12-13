@@ -54,20 +54,24 @@ export function bpmInRange(bpm: number, range: BpmRange): boolean {
   return true;
 }
 
-export const TIME_SIGNATURES = ['4/4', '3/4', '6/8', '2/4'] as const;
+/** Compassos do metrônomo. */
+export const TIME_SIGNATURES = [
+  '2/4', '3/4', '4/4', '5/4', '6/4', '7/4', '2/2', '3/8', '5/8', '6/8', '7/8', '9/8', '12/8',
+] as const;
 export type TimeSignature = (typeof TIME_SIGNATURES)[number];
 
+/** Compassos que dá para salvar na música: os que o banco aceita (constraint songs_time_signature_check). */
+export const SONG_TIME_SIGNATURES = ['2/4', '3/4', '4/4', '6/8'] as const satisfies readonly TimeSignature[];
+export type SongTimeSignature = (typeof SONG_TIME_SIGNATURES)[number];
+
 export function beatsPerBar(timeSignature: string | null | undefined): number {
-  switch (timeSignature) {
-    case '2/4':
-      return 2;
-    case '3/4':
-      return 3;
-    case '6/8':
-      return 6;
-    default:
-      return 4;
-  }
+  const known = (TIME_SIGNATURES as readonly string[]).includes(timeSignature ?? '');
+  return known ? Number.parseInt(timeSignature!, 10) : 4;
+}
+
+/** 6/8, 9/8 e 12/8: as batidas andam em grupos de três. */
+export function isCompound(timeSignature: string): boolean {
+  return timeSignature.endsWith('/8') && beatsPerBar(timeSignature) % 3 === 0 && beatsPerBar(timeSignature) > 3;
 }
 
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;

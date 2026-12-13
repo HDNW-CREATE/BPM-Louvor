@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { SongInfoFields } from '@/features/song-form/SongInfoFields';
 import { songEditSchema, type SongEditValues, type SongInfoValues } from '@/features/song-form/schema';
 import { useUpdateSong } from '@/features/library/useSongMutations';
-import { TIME_SIGNATURES, type TimeSignature } from '@/lib/constants';
+import { SONG_TIME_SIGNATURES, type SongTimeSignature } from '@/lib/constants';
 import { notify } from '@/lib/notify';
 import { friendlyError } from '@/lib/errors';
 import type { Song } from '@/types/song';
@@ -21,8 +21,8 @@ interface EditSongDialogProps {
 }
 
 function toValues(song: Song): SongEditValues {
-  const ts = (TIME_SIGNATURES as readonly string[]).includes(song.time_signature)
-    ? (song.time_signature as TimeSignature)
+  const ts = (SONG_TIME_SIGNATURES as readonly string[]).includes(song.time_signature)
+    ? (song.time_signature as SongTimeSignature)
     : '4/4';
   return {
     title: song.title,

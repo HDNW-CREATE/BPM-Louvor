@@ -62,8 +62,11 @@ export function scheduleClick(ctx: AudioContext, when: number, level: ClickLevel
   };
 }
 
+/** Onde caem os acentos médios em cada tamanho de compasso (5 = 3+2, 7 = 4+3, os demais de 3 em 3). */
+const MEDIUM_ACCENTS: Record<number, readonly number[]> = { 5: [3], 6: [3], 7: [4], 9: [3, 6], 12: [3, 6, 9] };
+
 export function accentFor(beatInBar: number, beatsPerBar: number): ClickLevel {
   if (beatInBar === 0) return 'strong';
-  if (beatsPerBar === 6 && beatInBar === 3) return 'medium';
+  if (MEDIUM_ACCENTS[beatsPerBar]?.includes(beatInBar)) return 'medium';
   return 'weak';
 }
