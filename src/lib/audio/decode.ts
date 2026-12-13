@@ -1,10 +1,6 @@
 /**
- * Taxa usada na análise: leve e mais que suficiente para achar batidas (o detector só olha
- * abaixo de 240 Hz).
- *
- * IMPORTANTE: precisa ser divisível por 4. Depois de cada pico o web-audio-beat-detector pula
- * `sampleRate / 4 - 1` amostras; com 22.050 Hz esse salto é fracionário, todos os índices
- * seguintes viram decimais e nenhum outro pico é encontrado ("sem batidas", e bem devagar).
+ * Taxa usada na análise: leve e suficiente para ouvir bumbo, caixa, violão e pratos (até 12 kHz).
+ * Múltipla de 100 porque o detector mede os ataques 100 vezes por segundo.
  */
 export const ANALYSIS_SAMPLE_RATE = 24000;
 

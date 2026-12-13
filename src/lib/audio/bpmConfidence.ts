@@ -1,110 +1,49 @@
 /** Funções puras de confiança do BPM (testáveis sem navegador). */
 
-export type SegmentVerdict = 'agree' | 'half' | 'double' | 'disagree' | 'failed';
+export type SegmentVerdict = 'agree' | 'half' | 'double' | 'disagree';
 
-export interface SegmentWindow {
-  offset: number;
-  duration: number;
+/** Metade ou dobro do resultado e quão perto chegou dele (0 a 1). */
+export interface OctaveRival {
+  relation: 'half' | 'double';
+  closeness: number;
 }
 
-export const INTRO_SECONDS = 10;
-export const SEGMENT_SECONDS = 30;
-/** Abaixo disso não dá para comparar trechos com segurança. */
-export const MIN_DURATION_FOR_SEGMENTS = INTRO_SECONDS + SEGMENT_SECONDS + 5;
 export const HIGH_CONFIDENCE = 0.8;
+const MAX_CONFIDENCE = 0.95;
+/** Teto quando há motivo para pedir que a pessoa confira. */
+const DOUBTFUL = 0.75;
+/** Menos trechos que isso (música de uns 18 s) é pouco para ter certeza. */
+const MIN_WINDOWS = 3;
 
-/**
- * Três trechos de ~30 s: início (pulando a introdução), meio e fim (evitando o fade-out).
- */
-export function segmentWindows(duration: number): SegmentWindow[] {
-  if (!Number.isFinite(duration) || duration < MIN_DURATION_FOR_SEGMENTS) return [];
-  const length = SEGMENT_SECONDS;
-  const start = INTRO_SECONDS;
-  const tail = Math.min(5, duration * 0.05);
-  const end = Math.max(start, duration - length - tail);
-  const middle = (start + end) / 2;
-  return [start, middle, end].map((offset) => ({
-    offset,
-    duration: Math.min(length, duration - offset),
-  }));
-}
-
-export function compareSegment(main: number, segment: number | null, tolerance = 2): SegmentVerdict {
-  if (segment == null || !Number.isFinite(segment)) return 'failed';
-  if (Math.abs(segment - main) <= tolerance) return 'agree';
-  if (Math.abs(segment - main / 2) <= tolerance) return 'half';
-  if (Math.abs(segment - main * 2) <= tolerance) return 'double';
+/** Compara o andamento de um trecho com o da música (tolerância relativa de 3%). */
+export function compareSegment(main: number, segment: number, tolerance = 0.03): SegmentVerdict {
+  const near = (target: number) => Math.abs(segment / target - 1) <= tolerance;
+  if (near(main)) return 'agree';
+  if (near(main / 2)) return 'half';
+  if (near(main * 2)) return 'double';
   return 'disagree';
 }
 
 /**
- * Escolhe o andamento em que mais estimativas concordam (± tolerância) e devolve a média
- * desse grupo. A primeira estimativa (a da música inteira) desempata.
- *
- * Por que votar: na música inteira o detector para nos 30 primeiros picos que acha com
- * limiar alto, ou seja, só as batidas mais fortes e espalhadas. Aí às vezes o intervalo
- * mais comum é de 3 ou 7 tempos e o resultado sai em 4/3 ou 8/7 do certo. Trechos de 30 s
- * usam todas as batidas e erram bem menos.
+ * Quanto os trechos confirmam o resultado. Metade e dobro contam a favor porque são as mesmas
+ * batidas; a dúvida entre eles entra separada, pelo `rival`. Trechos sem ritmo (null: introdução,
+ * ministração) não contam contra, mas se forem a maioria a confiança cai.
  */
-export function consensusTempo(candidates: number[], tolerance = 2): number | null {
-  const valid = candidates.filter((c) => Number.isFinite(c) && c > 0);
-  if (valid.length === 0) return null;
-  let best = valid[0];
-  let bestVotes = 0;
-  for (const c of valid) {
-    const votes = valid.filter((o) => Math.abs(o - c) <= tolerance).length;
-    if (votes > bestVotes) {
-      best = c;
-      bestVotes = votes;
-    }
-  }
-  const group = valid.filter((o) => Math.abs(o - best) <= tolerance);
-  return group.reduce((sum, v) => sum + v, 0) / group.length;
+export function computeConfidence(tempo: number, windows: (number | null)[], rival: OctaveRival | null): number {
+  const voiced = windows.filter((w): w is number => w != null);
+  if (voiced.length === 0) return 0;
+  const agreeing = voiced.filter((w) => compareSegment(tempo, w) !== 'disagree').length;
+  let confidence = MAX_CONFIDENCE * Math.sqrt(agreeing / voiced.length);
+  const tooShort = windows.length < MIN_WINDOWS;
+  const mostlySilent = voiced.length < windows.length / 2;
+  const coinToss = rival != null && rival.closeness > 0.9;
+  if (tooShort || mostlySilent || coinToss) confidence = Math.min(confidence, DOUBTFUL);
+  return roundTo(confidence, 2);
 }
 
-/** Abaixo disso o louvor pode ser o dobro; acima, a metade (a análise busca entre ~70 e ~140). */
-export const OCTAVE_HINT_LOW = 80;
-export const OCTAVE_HINT_HIGH = 125;
-
-/**
- * Metade e dobro têm as mesmas batidas; só quem escuta decide. Perto das bordas da faixa
- * avisamos que a outra leitura também é possível.
- */
-export function octaveHint(bpm: number): 'half' | 'double' | null {
-  if (!Number.isFinite(bpm)) return null;
-  if (bpm < OCTAVE_HINT_LOW) return 'double';
-  if (bpm > OCTAVE_HINT_HIGH) return 'half';
-  return null;
-}
-
-export interface ConfidenceResult {
-  confidence: number;
-  /** Algum trecho deu metade ou dobro do resultado principal */
-  halfDoubleSuspect: boolean;
-  /** Sugestão de correção quando os trechos apontam para metade/dobro */
-  suggestion: 'half' | 'double' | null;
-}
-
-const WEIGHTS: Record<SegmentVerdict, number> = {
-  agree: 1,
-  half: 0.4,
-  double: 0.4,
-  failed: 0.3,
-  disagree: 0,
-};
-
-export function computeConfidence(verdicts: SegmentVerdict[]): ConfidenceResult {
-  if (verdicts.length === 0) {
-    return { confidence: 0.5, halfDoubleSuspect: false, suggestion: null };
-  }
-  const score = verdicts.reduce((sum, v) => sum + WEIGHTS[v], 0) / verdicts.length;
-  const confidence = Math.round(score * 0.95 * 100) / 100;
-  const halves = verdicts.filter((v) => v === 'half').length;
-  const doubles = verdicts.filter((v) => v === 'double').length;
-  const halfDoubleSuspect = halves + doubles > 0;
-  let suggestion: ConfidenceResult['suggestion'] = null;
-  if (halfDoubleSuspect) suggestion = doubles >= halves ? 'double' : 'half';
-  return { confidence, halfDoubleSuspect, suggestion };
+/** Metade e dobro têm as mesmas batidas: quando a nota dos dois é parecida, avisamos. */
+export function octaveHint(rival: OctaveRival | null): 'half' | 'double' | null {
+  return rival && rival.closeness > 0.55 ? rival.relation : null;
 }
 
 export function isHighConfidence(confidence: number | null | undefined): boolean {

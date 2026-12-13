@@ -13,17 +13,17 @@ const STEPS = [
   {
     icon: AudioWaveform,
     title: 'Procuro os ataques',
-    text: 'Um filtro deixa passar só os graves (bumbo, baixo) e eu marco os momentos em que o som "bate" mais forte.',
+    text: 'Eu ouço graves, médios e agudos (bumbo, piano, violão, pratos) e marco os momentos em que cada som começa.',
   },
   {
     icon: Sigma,
     title: 'Conto o intervalo',
-    text: 'Medindo a distância entre essas batidas, descubro o intervalo que mais se repete. Isso vira o BPM: batidas por minuto.',
+    text: 'Descubro de quanto em quanto tempo os ataques se repetem e uso o bumbo e a caixa pra não confundir metade com dobro. Isso vira o BPM: batidas por minuto.',
   },
   {
     icon: ShieldCheck,
-    title: 'Confiro em três trechos',
-    text: 'Repito a conta no começo, no meio e no fim da música. Se tudo bater, a confiança é alta. Se não bater, eu te peço pra conferir.',
+    title: 'Confiro na música inteira',
+    text: 'Repito a conta em vários trechos, do começo ao fim. Se tudo bater, a confiança é alta. Se não bater, eu te peço pra conferir.',
   },
 ];
 

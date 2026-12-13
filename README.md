@@ -4,7 +4,7 @@ App (PWA) para músicos de louvor descobrirem o **BPM** das músicas, ouvirem co
 sincronizado e organizarem a biblioteca por andamento.
 
 A detecção de BPM roda **no próprio navegador**, com processamento de sinal clássico
-(`web-audio-beat-detector`). Não usa IA nem API paga, e o áudio só sai do aparelho quando você
+(`src/lib/audio/tempoDetector.ts`). Não usa IA nem API paga, e o áudio só sai do aparelho quando você
 decide salvar a música na sua biblioteca.
 
 ---
@@ -180,18 +180,17 @@ O app só fica instalável (PWA) quando servido por **HTTPS** (ou em `localhost`
 ## 10. Como funciona a detecção
 
 1. O arquivo é decodificado e convertido para mono a 24 000 Hz (`src/lib/audio/decode.ts`).
-   A taxa precisa ser divisível por 4 por causa de um detalhe interno da biblioteca: com
-   22 050 Hz ela não acha batida nenhuma. Gravações muito baixas têm o volume ajustado antes,
-   porque a biblioteca ignora sinais fracos.
-2. `guess()` do `web-audio-beat-detector` estima o andamento e a posição da primeira batida na
-   música inteira e em três trechos de 30 s; o resultado final sai por votação. A biblioteca já
-   roda o cálculo pesado no próprio *Web Worker*, então a tela não trava.
-   A busca é feita entre ~70 e ~140 BPM (69,8–139,6), exatamente uma oitava: com uma faixa maior a biblioteca
-   tende a devolver a metade do andamento das músicas rápidas. Metade e dobro têm as mesmas
-   batidas, então perto das bordas (abaixo de 80 ou acima de 125) o app sugere ×2 ou ÷2.
-3. Para medir a **confiança**, o app analisa de novo três trechos de 30 s (começo, meio e fim)
-   e compara com o resultado geral (`src/lib/audio/bpmConfidence.ts`). Quando os trechos apontam
-   metade ou o dobro, o app sugere ÷2 ou ×2.
+2. `detectTempo()` (`src/lib/audio/tempoDetector.ts`) roda num *Web Worker*, então a tela não trava:
+   - mede, 100 vezes por segundo, quanto som **novo** aparece em graves, médios e agudos. Assim
+     piano e violão contam, não só o bumbo;
+   - vê de quanto em quanto tempo esses ataques se repetem (autocorrelação em janelas de 12 s) e dá
+     nota para cada andamento entre 45 e 200 BPM;
+   - desempata **metade × dobro**, que têm as mesmas batidas, pelo revezamento de bumbo e caixa, pelo
+     que é tocado entre as batidas e pela faixa mais comum de andamento;
+   - afina o valor na música inteira e acha o momento da primeira batida.
+3. A **confiança** vem de quantos trechos da música confirmam o resultado
+   (`src/lib/audio/bpmConfidence.ts`). Quando a metade ou o dobro também seria plausível, o app
+   sugere ÷2 ou ×2. Casos difíceis: 6/8 muito lento e violão sozinho, sem bateria.
 4. Você pode corrigir com **÷2 / ×2**, **tap tempo** ou digitando o valor. O app guarda a origem
    do BPM: `auto`, `tap` ou `manual`.
 5. O metrônomo usa só a Web Audio API, com agendamento antecipado (*lookahead*) a partir de um

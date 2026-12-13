@@ -170,11 +170,7 @@ export function ResultView({ file, analysis, onAnalyzeAnother }: ResultViewProps
 
   let suggestion: string | null = null;
   if (source === 'auto') {
-    if (analysis.suggestion === 'double') {
-      suggestion = `Alguns trechos soaram no dobro (${formatBpm(analysis.bpm * 2)}). Se for o caso, toque em ×2.`;
-    } else if (analysis.suggestion === 'half') {
-      suggestion = `Alguns trechos soaram na metade (${formatBpm(analysis.bpm / 2)}). Se for o caso, toque em ÷2.`;
-    } else if (analysis.octaveHint === 'double') {
+    if (analysis.octaveHint === 'double') {
       suggestion = `Se o louvor soar mais animado, pode ser ${formatBpm(analysis.bpm * 2)} BPM: toque em ×2.`;
     } else if (analysis.octaveHint === 'half') {
       suggestion = `Se o louvor soar mais calmo, pode ser ${formatBpm(analysis.bpm / 2)} BPM: toque em ÷2.`;
