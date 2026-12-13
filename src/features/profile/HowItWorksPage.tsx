@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, AudioWaveform, Ear, Hand, ShieldCheck, Sigma } from 'lucide-react';
 import { Mascot } from '@/components/mascot/Mascot';
 import { Button } from '@/components/ui/button';
+import { GetSongBpmLink } from '@/components/common/GetSongBpmLink';
 import { HighlightTitle } from '@/components/common/HighlightTitle';
 
 const STEPS = [
@@ -85,6 +86,7 @@ export function HowItWorksPage() {
       <div className="mt-8 flex justify-center">
         <Mascot mood="massinha" size={200} />
       </div>
+      <GetSongBpmLink className="mt-4" />
     </div>
   );
 }

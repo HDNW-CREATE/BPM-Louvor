@@ -220,6 +220,11 @@ supabase/
 public/mascote/   imagens do peixinho
 ```
 
+## Links
+
+- [GetSongBPM](https://getsongbpm.com): pesquisa do BPM de músicas. O link também aparece na tela de
+  login e em [`/creditos.html`](public/creditos.html), como pede a API gratuita deles.
+
 ---
 
 Feito com carinho para quem serve no louvor. 🙏

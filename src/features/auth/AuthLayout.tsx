@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Mascot, type MascotMood } from '@/components/mascot/Mascot';
+import { GetSongBpmLink } from '@/components/common/GetSongBpmLink';
 import { Logo } from '@/components/common/Logo';
 
 interface AuthLayoutProps {
@@ -29,6 +30,7 @@ export function AuthLayout({ mood = 'acenando', title, subtitle, children }: Aut
         <div className="mt-7 rounded-[26px] border border-line bg-surface/80 p-5 shadow-card backdrop-blur sm:p-7">
           {children}
         </div>
+        <GetSongBpmLink className="mt-5" />
       </div>
     </div>
   );
