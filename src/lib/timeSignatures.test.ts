@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { accentFor } from './audio/audioContext';
-import { beatsPerBar, isCompound, SONG_TIME_SIGNATURES, TIME_SIGNATURES } from './constants';
+import { beatsPerBar, isCompound, TIME_SIGNATURES } from './constants';
 
 const accents = (bars: number) =>
   Array.from({ length: bars }, (_, i) => ({ strong: 'F', medium: 'm', weak: '.' })[accentFor(i, bars)]).join('');
@@ -20,10 +20,10 @@ describe('compassos', () => {
     expect(TIME_SIGNATURES.filter(isCompound)).toEqual(['6/8', '9/8', '12/8']);
   });
 
-  it('o banco aceita exatamente os compassos que dá para salvar', () => {
+  it('o banco aceita exatamente os compassos do app', () => {
     const files = import.meta.glob<string>('../../supabase/migrations/*.sql', { query: '?raw', import: 'default', eager: true });
     const sql = Object.keys(files).sort().map((name) => files[name]).join('\n');
     const last = [...sql.matchAll(/time_signature in \(([^)]+)\)/g)].at(-1)![1];
-    expect([...last.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...SONG_TIME_SIGNATURES].sort());
+    expect([...last.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual([...TIME_SIGNATURES].sort());
   });
 });

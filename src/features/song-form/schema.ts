@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { MAX_BPM, MAX_TAG_LENGTH, MAX_TAGS, MIN_BPM, SONG_TIME_SIGNATURES } from '@/lib/constants';
+import { MAX_BPM, MAX_TAG_LENGTH, MAX_TAGS, MIN_BPM, TIME_SIGNATURES } from '@/lib/constants';
 
 export const songInfoSchema = z.object({
   title: z.string().trim().min(1, 'Dê um título para o louvor.').max(200, 'Use no máximo 200 caracteres.'),
   artist: z.string().trim().max(200, 'Use no máximo 200 caracteres.'),
   musicalKey: z.string(),
-  timeSignature: z.enum(SONG_TIME_SIGNATURES),
+  timeSignature: z.enum(TIME_SIGNATURES),
   tags: z
     .array(z.string().trim().min(1).max(MAX_TAG_LENGTH, `Cada tag pode ter até ${MAX_TAG_LENGTH} caracteres.`))
     .max(MAX_TAGS, `Use no máximo ${MAX_TAGS} tags.`),

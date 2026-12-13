@@ -54,15 +54,11 @@ export function bpmInRange(bpm: number, range: BpmRange): boolean {
   return true;
 }
 
-/** Compassos do metrônomo. */
+/** O banco também confere esta lista (constraint songs_time_signature_check): mude os dois juntos. */
 export const TIME_SIGNATURES = [
   '2/4', '3/4', '4/4', '5/4', '6/4', '7/4', '2/2', '3/8', '5/8', '6/8', '7/8', '9/8', '12/8',
 ] as const;
 export type TimeSignature = (typeof TIME_SIGNATURES)[number];
-
-/** Compassos que dá para salvar na música: os que o banco aceita (constraint songs_time_signature_check). */
-export const SONG_TIME_SIGNATURES = ['2/4', '3/4', '4/4', '6/8'] as const satisfies readonly TimeSignature[];
-export type SongTimeSignature = (typeof SONG_TIME_SIGNATURES)[number];
 
 export function beatsPerBar(timeSignature: string | null | undefined): number {
   const known = (TIME_SIGNATURES as readonly string[]).includes(timeSignature ?? '');

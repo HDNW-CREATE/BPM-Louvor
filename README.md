@@ -52,16 +52,18 @@ Abra <http://localhost:5173>. Sem o `.env` preenchido, o app mostra uma tela exp
 
 ## 3. Aplicar as migrations
 
-A migration [`supabase/migrations/20261212000000_init.sql`](supabase/migrations/20261212000000_init.sql)
-cria:
+A primeira migration, [`20261212000000_init.sql`](supabase/migrations/20261212000000_init.sql), cria:
 
 - as tabelas `profiles` e `songs`, com índices;
 - as políticas de **RLS**, para que cada usuário só veja os próprios dados;
 - os gatilhos `updated_at` e de criação automática do perfil no cadastro;
 - os buckets `songs` (privado) e `avatars` (público), com as políticas de Storage.
 
-**Opção A: pelo painel (mais simples).** Abra **SQL Editor → New query**, cole o conteúdo do arquivo
-e clique em **Run**.
+As outras ajustam a segurança e os compassos aceitos. Aplique **todas** as de `supabase/migrations/`,
+na ordem do nome.
+
+**Opção A: pelo painel (mais simples).** Para cada arquivo, abra **SQL Editor → New query**, cole o
+conteúdo e clique em **Run**.
 
 **Opção B: pela CLI do Supabase.**
 
